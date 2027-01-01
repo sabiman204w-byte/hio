@@ -1,0 +1,355 @@
+<Window x:Class="LumaServer.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:local="clr-namespace:LumaServer" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+ Title="Luma Server" Icon="Luma.ico" Background="#101A24" Foreground="#F6FAFF"
+ Width="1096" Height="706" MinHeight="600" MinWidth="912" WindowStartupLocation="CenterScreen"
+ FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display"
+ PreviewKeyDown="KeyPressed" AllowDrop="True" Drop="Dropped" DragOver="Dragging" DragLeave="Leaving" Closing="ClosingApp">
+ <shell:WindowChrome.WindowChrome>
+  <shell:WindowChrome CaptionHeight="60" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="10" UseAeroCaptionButtons="False"/>
+ </shell:WindowChrome.WindowChrome>
+ <Window.Resources>
+  <SolidColorBrush x:Key="Soft" Color="#D2E2EF"/>
+  <SolidColorBrush x:Key="Mint" Color="#9DFFE7"/>
+  <LinearGradientBrush x:Key="Edge" StartPoint="0,0" EndPoint=".42,1">
+   <GradientStop Color="#9AFFFFFF"/><GradientStop Color="#2AE3F6FF" Offset=".45"/><GradientStop Color="#44D6E8FF" Offset="1"/>
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="Ice" StartPoint=".35,0" EndPoint=".54,1">
+   <GradientStop Color="#30EAFFFF"/><GradientStop Color="#11DAF8FF" Offset=".66"/><GradientStop Color="#1C9DBBE3" Offset="1"/>
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="Primary" StartPoint="0,0" EndPoint=".5,1">
+   <GradientStop Color="#EEFFFC"/><GradientStop Color="#A2FFE8" Offset=".35"/><GradientStop Color="#67E9D1" Offset="1"/>
+  </LinearGradientBrush>
+  <Style TargetType="TextBlock">
+   <Setter Property="VerticalAlignment" Value="Center"/><Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+  </Style>
+  <Style TargetType="ToolTip">
+   <Setter Property="OverridesDefaultStyle" Value="True"/>
+   <Setter Property="Foreground" Value="White"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ToolTip">
+    <Border Padding="15,8" CornerRadius="16" BorderBrush="{StaticResource Edge}" BorderThickness="1" Background="#F2162C40"><ContentPresenter/></Border>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="Button">
+   <Setter Property="HorizontalContentAlignment" Value="Center"/>
+   <Setter Property="Foreground" Value="#F7FCFF"/><Setter Property="Background" Value="{StaticResource Ice}"/>
+   <Setter Property="BorderBrush" Value="{StaticResource Edge}"/><Setter Property="Padding" Value="15,0"/>
+   <Setter Property="Height" Value="39"/><Setter Property="FontWeight" Value="SemiBold"/>
+   <EventSetter Event="MouseEnter" Handler="React"/><EventSetter Event="MouseLeave" Handler="React"/>
+   <EventSetter Event="PreviewMouseLeftButtonDown" Handler="PressButton"/>
+   <EventSetter Event="PreviewMouseLeftButtonUp" Handler="PressButton"/>
+   <Setter Property="Cursor" Value="Hand"/><Setter Property="Template">
+    <Setter.Value><ControlTemplate TargetType="Button">
+     <Border x:Name="box" BorderThickness="1" CornerRadius="24" RenderTransformOrigin=".5,.5" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}">
+      <Border.RenderTransform><ScaleTransform x:Name="spring"/></Border.RenderTransform>
+      <Grid><Border x:Name="hover" CornerRadius="23" Background="#2AFFFFFF" Opacity="0"/>
+       <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" Margin="{TemplateBinding Padding}"/>
+      </Grid>
+     </Border>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="box" Property="BorderBrush" Value="#C9FFF4"/></Trigger>
+      <Trigger Property="IsPressed" Value="True"><Setter TargetName="hover" Property="Background" Value="#24021C38"/></Trigger>
+      <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".46"/></Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value>
+   </Setter>
+  </Style>
+  <Style x:Key="Plain" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+   <Setter Property="Background" Value="Transparent"/><Setter Property="BorderBrush" Value="Transparent"/>
+   <Setter Property="Height" Value="34"/><Setter Property="Padding" Value="9,0"/>
+  </Style>
+  <Style x:Key="IconBtn" TargetType="Button" BasedOn="{StaticResource Plain}">
+   <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets"/><Setter Property="Width" Value="34"/>
+   <Setter Property="FontSize" Value="14"/><Setter Property="Padding" Value="0"/><Setter Property="FontWeight" Value="Normal"/>
+  </Style>
+  <Style x:Key="Nav" TargetType="Button" BasedOn="{StaticResource Plain}">
+   <Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Height" Value="44"/>
+   <Setter Property="Margin" Value="0,2"/><Setter Property="Padding" Value="15,0"/><Setter Property="FontSize" Value="14"/>
+   <EventSetter Event="Click" Handler="Navigate"/>
+  </Style>
+  <Style x:Key="Sym" TargetType="TextBlock">
+   <Setter Property="VerticalAlignment" Value="Center"/>
+   <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets"/>
+   <Setter Property="FontWeight" Value="Normal"/><Setter Property="FontSize" Value="16"/>
+   <Setter Property="Margin" Value="0,0,10,0"/>
+  </Style>
+  <Style x:Key="Over" TargetType="TextBlock">
+   <Setter Property="VerticalAlignment" Value="Center"/><Setter Property="FontSize" Value="11.5"/>
+   <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="#C1D8E9"/>
+  </Style>
+  <Style x:Key="MainBtn" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+   <Setter Property="BorderBrush" Value="#CAFFFFFF"/><Setter Property="Background" Value="{StaticResource Primary}"/><Setter Property="Foreground" Value="#052F39"/>
+  </Style>
+  <Style x:Key="FrostMenu" TargetType="ContextMenu">
+   <Setter Property="Foreground" Value="White"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ContextMenu">
+    <Border Padding="7" CornerRadius="21" BorderBrush="{StaticResource Edge}" BorderThickness="1" Background="#F2193143">
+     <StackPanel IsItemsHost="True"/>
+    </Border>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="FrostItem" TargetType="MenuItem">
+   <Setter Property="Foreground" Value="White"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="MenuItem">
+    <Border Name="Surface" CornerRadius="15" MinWidth="190" Padding="14,9" Background="Transparent">
+     <ContentPresenter ContentSource="Header"/>
+    </Border>
+    <ControlTemplate.Triggers><Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Surface" Property="Background" Value="{StaticResource Ice}"/></Trigger></ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="ScrollBar">
+   <Setter Property="Width" Value="10"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ScrollBar">
+    <Track x:Name="PART_Track" IsDirectionReversed="True" Orientation="Vertical">
+     <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0"/></Track.DecreaseRepeatButton>
+     <Track.Thumb><Thumb><Thumb.Template><ControlTemplate TargetType="Thumb">
+      <Border Margin="2,1" CornerRadius="3" Background="#668CA8BF"/>
+     </ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+     <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0"/></Track.IncreaseRepeatButton>
+    </Track>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="ListBoxItem">
+   <Setter Property="Foreground" Value="#F4F9FF"/><Setter Property="Margin" Value="0,2"/><Setter Property="Height" Value="49"/>
+   <Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Cursor" Value="Hand"/>
+   <EventSetter Event="MouseEnter" Handler="React"/><EventSetter Event="MouseLeave" Handler="React"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+    <Border x:Name="cell" CornerRadius="16" BorderThickness="1" BorderBrush="Transparent" Background="Transparent">
+     <Grid>
+      <Border x:Name="hover" Opacity="0" Background="#18FFFFFF" CornerRadius="15"/>
+      <ContentPresenter VerticalAlignment="Center"><ContentPresenter.RenderTransform><TranslateTransform x:Name="drift"/></ContentPresenter.RenderTransform></ContentPresenter>
+     </Grid>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsSelected" Value="True"><Setter TargetName="cell" Property="Background" Value="#2949E4D9"/><Setter TargetName="cell" Property="BorderBrush" Value="{StaticResource Edge}"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+ </Window.Resources>
+ <Grid x:Name="Desk" ClipToBounds="True">
+  <local:Glass CanvasOnly="True" x:Name="Backdrop"/>
+  <Grid Margin="20,0,20,20">
+   <Grid.RowDefinitions><RowDefinition Height="70"/><RowDefinition/></Grid.RowDefinitions>
+   <Grid.ColumnDefinitions><ColumnDefinition Width="244"/><ColumnDefinition/></Grid.ColumnDefinitions>
+   <Grid Grid.ColumnSpan="2">
+    <StackPanel Orientation="Horizontal" Margin="9,0,0,1">
+     <Path Stroke="#C5FFF2" StrokeThickness="4.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M0,17 L7,0 M9,17 L16,0 M18,17 L25,0" VerticalAlignment="Center"/>
+     <TextBlock Text="Luma" Margin="13,0,0,2" FontSize="24" FontWeight="Bold"/>
+     <TextBlock Text="Server" Margin="5,0,0,0" FontSize="23" Foreground="#E0F6FF"/>
+    </StackPanel>
+    <Border HorizontalAlignment="Center" VerticalAlignment="Center" Height="36" CornerRadius="18" Background="#87112233" BorderBrush="{StaticResource Edge}" BorderThickness="1" Padding="16,0">
+     <StackPanel Orientation="Horizontal">
+      <Grid VerticalAlignment="Center" Width="18" Height="18" Margin="-4,0,5,0">
+       <Ellipse Fill="{Binding Fill, ElementName=Led}" Opacity=".17"/>
+       <Ellipse x:Name="Led" Fill="#FFCB6D" Width="8" Height="8"/>
+      </Grid>
+      <TextBlock x:Name="Connection" Text="Verbinde mit KVM …" FontWeight="SemiBold"/>
+      <TextBlock Text=" · " Foreground="#A1BCD3" Margin="4,0"/>
+      <TextBlock x:Name="Host" shell:WindowChrome.IsHitTestVisibleInChrome="True" Foreground="#D2E2EE" FontSize="12"/>
+     </StackPanel>
+    </Border>
+    <Border HorizontalAlignment="Right" VerticalAlignment="Center" CornerRadius="20" Padding="3,0" Background="#6E101E30" BorderThickness="1" BorderBrush="{StaticResource Edge}" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+     <StackPanel Orientation="Horizontal">
+      <Button Style="{StaticResource IconBtn}" Content="&#xE921;" Click="Minimize" ToolTip="Minimieren" FontSize="12"/>
+      <Button Style="{StaticResource IconBtn}" x:Name="MaxButton" Content="&#xE922;" Click="Maximize" ToolTip="Fenstergröße" FontSize="12"/>
+      <Button Style="{StaticResource IconBtn}" Content="&#xE8BB;" Click="CloseWindow" ToolTip="Schließen" FontSize="13"/>
+     </StackPanel>
+    </Border>
+   </Grid>
+   <Grid Grid.Row="1" Margin="0,0,16,0">
+    <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="142"/></Grid.RowDefinitions>
+    <Grid x:Name="Rail">
+     <local:Glass x:Name="NavGlass"/>
+     <Grid Margin="12,18,12,8">
+      <Grid.RowDefinitions><RowDefinition Height="29"/><RowDefinition/></Grid.RowDefinitions>
+      <TextBlock Style="{StaticResource Over}" Text="ARBEITSBEREICH" Margin="15,0,0,7"/>
+      <Border Grid.Row="1" VerticalAlignment="Top" Margin="0,2" Height="44" CornerRadius="22" BorderBrush="{StaticResource Edge}" BorderThickness="1" RenderTransformOrigin=".5,.5">
+       <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint=".8,1"><GradientStop Color="#6289FCE8"/><GradientStop Color="#235FD9DB" Offset=".8"/><GradientStop Color="#339DEDF9" Offset="1"/></LinearGradientBrush></Border.Background>
+       <Border.RenderTransform><TransformGroup><ScaleTransform x:Name="NavScale"/><TranslateTransform x:Name="NavShift"/></TransformGroup></Border.RenderTransform>
+      </Border>
+      <StackPanel Grid.Row="1" x:Name="Sidebar">
+     <Button x:Name="Projects" Style="{StaticResource Nav}" Tag="projects" ToolTip="Meine Projekte">
+      <DockPanel><TextBlock Style="{StaticResource Sym}" Text="&#xE838;"/><TextBlock x:Name="ProjectCount" DockPanel.Dock="Right" FontSize="12" Opacity=".8"/><TextBlock Text="Meine Projekte"/></DockPanel>
+     </Button>
+     <Button x:Name="Live" Style="{StaticResource Nav}" Tag="live">
+      <DockPanel><TextBlock Style="{StaticResource Sym}" Text="&#xE968;"/><TextBlock x:Name="LiveCount" DockPanel.Dock="Right" FontSize="12" Opacity=".8"/><TextBlock Text="Live-Apps"/></DockPanel>
+     </Button>
+     <Button x:Name="Staging" Style="{StaticResource Nav}" Tag="staging">
+      <DockPanel><TextBlock Style="{StaticResource Sym}" Text="&#xE8F1;"/><TextBlock x:Name="StageCount" DockPanel.Dock="Right" FontSize="12" Opacity=".8"/><TextBlock Text="Quellkopien"/></DockPanel>
+     </Button>
+     <Button x:Name="TrashNav" Style="{StaticResource Nav}" Tag="trash">
+      <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Sym}" Text="&#xE74D;"/><TextBlock Text="Papierkorb"/></StackPanel>
+     </Button>
+     <TextBlock Style="{StaticResource Over}" Text="SCHNELLZUGRIFF" Margin="15,14,0,5"/>
+     <Button Style="{StaticResource Nav}" Height="37" Tag="LUMA_DASHBOARD_URL">
+      <DockPanel><TextBlock Style="{StaticResource Sym}" Foreground="#C2B5FF" Text="&#xE8BD;"/><TextBlock Text="↗" DockPanel.Dock="Right" Opacity=".72"/><TextBlock Text="Dashboard"/></DockPanel>
+     </Button>
+     <Button Style="{StaticResource Nav}" Height="37" Tag="LUMA_SITE_URL">
+      <DockPanel><TextBlock Style="{StaticResource Sym}" Foreground="#89D8FF" Text="&#xE774;"/><TextBlock Text="↗" DockPanel.Dock="Right" Opacity=".72"/><TextBlock Text="Projektseite"/></DockPanel>
+     </Button>
+      </StackPanel>
+     </Grid>
+    </Grid>
+    <Grid Grid.Row="1" Margin="0,15,0,0" x:Name="StorageTile">
+     <local:Glass x:Name="StorageGlass" Radius="27" Dense="True"/>
+     <StackPanel Margin="21,0" VerticalAlignment="Center">
+      <DockPanel>
+       <TextBlock Style="{StaticResource Sym}" Text="&#xEDA2;" Foreground="{StaticResource Mint}" FontSize="17"/>
+       <TextBlock Text="Speicher" FontWeight="SemiBold" FontSize="15"/>
+       <TextBlock x:Name="Used" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{StaticResource Mint}"/>
+      </DockPanel>
+      <Border Margin="0,11,0,8" Height="6" CornerRadius="3" Background="#32FFFFFF" x:Name="Track"><Border x:Name="Disk" CornerRadius="3" HorizontalAlignment="Left" Background="{StaticResource Primary}" Width="0" RenderTransformOrigin="0,.5"><Border.RenderTransform><ScaleTransform x:Name="FillScale"/></Border.RenderTransform></Border></Border>
+      <TextBlock x:Name="Storage" Text="Speicher wird geladen" FontSize="12.5" Foreground="#F6FAFF"/>
+      <TextBlock x:Name="Machine" Text="Linux   ·   SSH" FontSize="12" Margin="0,4,0,0" Foreground="#BBD5E6"/>
+     </StackPanel>
+    </Grid>
+   </Grid>
+   <Grid Grid.Row="1" Grid.Column="1" x:Name="Workspace">
+    <local:Glass Dense="True" x:Name="MainGlass" Radius="32"/>
+    <Grid Margin="26,16,26,6">
+     <Grid.RowDefinitions><RowDefinition Height="78"/><RowDefinition Height="61"/><RowDefinition Height="*"/><RowDefinition Height="49"/></Grid.RowDefinitions>
+     <DockPanel>
+      <Grid Width="225" Height="39" DockPanel.Dock="Right">
+       <Border CornerRadius="21" Background="#49061728" BorderThickness="1" BorderBrush="{StaticResource Edge}"/>
+       <Border x:Name="SearchLight" IsHitTestVisible="False" CornerRadius="21" Background="#1162D9DF" BorderBrush="{StaticResource Mint}" BorderThickness="1.25" Opacity="0"/>
+       <DockPanel Margin="15,0,10,0">
+        <TextBlock Style="{StaticResource Sym}" Text="&#xE721;" FontSize="15" Foreground="{StaticResource Soft}"/>
+        <Grid>
+         <TextBlock x:Name="Hint" Text="Ordner durchsuchen" Foreground="{StaticResource Soft}" IsHitTestVisible="False"/>
+         <TextBox x:Name="Search" Foreground="White" Background="Transparent" BorderThickness="0" CaretBrush="White" VerticalContentAlignment="Center" Padding="0" TextChanged="Filter">
+          <TextBox.Template><ControlTemplate TargetType="TextBox"><ScrollViewer x:Name="PART_ContentHost" Background="Transparent"/></ControlTemplate></TextBox.Template>
+         </TextBox>
+        </Grid>
+       </DockPanel>
+      </Grid>
+      <StackPanel x:Name="TitleGroup" VerticalAlignment="Center" Margin="2,0,14,0">
+       <TextBlock x:Name="Heading" Text="Meine Projekte" FontWeight="SemiBold" FontSize="31"/>
+       <TextBlock x:Name="Subtitle" Margin="1,3,0,0" Foreground="{StaticResource Soft}"/>
+      </StackPanel>
+     </DockPanel>
+   <DockPanel Grid.Row="1" x:Name="Toolbar">
+    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+     <Button x:Name="Folder" Margin="5,0" Click="MakeFolder" ToolTip="Neuer Ordner (Strg+Umschalt+N)"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Sym}" Text="&#xE8F4;"/><TextBlock Text="Neuer Ordner"/></StackPanel></Button>
+     <Button x:Name="UploadFiles" Margin="5,0" Click="FilesClick"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Sym}" Text="&#xE898;"/><TextBlock Text="Dateien"/></StackPanel></Button>
+     <Button x:Name="UploadFolder" Margin="5,0,0,0" Style="{StaticResource MainBtn}" Click="FolderClick"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Sym}" Text="&#xE710;"/><TextBlock Text="Projekt hochladen"/></StackPanel></Button>
+     <Button x:Name="Paste" Margin="6,0,0,0" Visibility="Collapsed" Click="PasteClick" Content="Einfügen"/>
+     <TextBlock x:Name="ReadOnlyMark" Foreground="#BBD4E9" Visibility="Collapsed" Text="Schreibgeschützt"/>
+    </StackPanel>
+    <Border HorizontalAlignment="Left" VerticalAlignment="Center" Background="#41122336" BorderThickness="1" CornerRadius="20" BorderBrush="{StaticResource Edge}" Padding="3,1"><StackPanel Orientation="Horizontal">
+     <Button Style="{StaticResource IconBtn}" x:Name="Back" Content="&#xE72B;" Click="GoBack" ToolTip="Zurück"/>
+     <Button Style="{StaticResource IconBtn}" x:Name="Up" Content="&#xE74A;" Click="GoUp" ToolTip="Eine Ebene nach oben"/>
+     <Button Style="{StaticResource IconBtn}" Content="&#xE72C;" Click="Reload" ToolTip="Aktualisieren (F5)"/>
+    </StackPanel></Border>
+   </DockPanel>
+   <Grid Grid.Row="2" Margin="0,7,0,0" x:Name="BrowserBody">
+    <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <Grid>
+     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+     <Border x:Name="Headers" Height="35" BorderBrush="#32ECFFFF" BorderThickness="0,0,0,1" Padding="14,0,26,0">
+      <Grid>
+       <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="88"/><ColumnDefinition Width="145"/><ColumnDefinition Width="82"/></Grid.ColumnDefinitions>
+       <TextBlock Text="Name" Style="{StaticResource Over}"/>
+       <TextBlock Grid.Column="1" Text="Typ" Style="{StaticResource Over}"/>
+       <TextBlock Grid.Column="2" x:Name="DateLabel" Text="GEÄNDERT" Style="{StaticResource Over}"/>
+       <TextBlock Grid.Column="3" Text="Größe" Style="{StaticResource Over}" TextAlignment="Right"/>
+      </Grid>
+     </Border>
+     <ListBox x:Name="Files" Grid.Row="1" BorderThickness="0" Background="Transparent" Margin="0,6,0,2"
+         ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto" VirtualizingPanel.VirtualizationMode="Recycling"
+         SelectionChanged="Selected" MouseDoubleClick="DoubleClick" PreviewMouseRightButtonDown="SelectRight">
+      <ListBox.ItemTemplate>
+       <DataTemplate>
+         <Grid Margin="13,0,20,0" ToolTip="{Binding Name}">
+         <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="88"/><ColumnDefinition Width="145"/><ColumnDefinition Width="82"/></Grid.ColumnDefinitions>
+         <DockPanel Margin="0,0,12,0">
+           <Grid Width="38" Height="34" Margin="0,0,12,0">
+            <Border CornerRadius="11" Background="#1BDBF5FF" BorderBrush="#346BDBEE" BorderThickness="1"/>
+            <TextBlock Text="{Binding Glyph}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Foreground="{Binding Color}" FontSize="18" HorizontalAlignment="Center">
+            <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><DataTrigger Binding="{Binding Dir}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers><Setter Property="VerticalAlignment" Value="Center"/></Style></TextBlock.Style></TextBlock>
+            <Canvas Width="34" Height="29">
+             <Canvas.Style><Style TargetType="Canvas"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Dir}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></Canvas.Style>
+             <Path Data="M2,6 Q2,3 5,3 L12,3 L16,6 L29,6 Q32,6 32,10 L32,22 L2,22Z" Fill="#3A9FE7"/>
+             <Rectangle Canvas.Left="5" Canvas.Top="8" Width="24" Height="10" RadiusX="2" RadiusY="2" Fill="#DFFFFF"/>
+             <Path Data="M1,13 Q1,10 4,10 L30,10 Q33,10 33,13 L32,23 Q32,26 29,26 L5,26 Q2,26 2,23Z" Stroke="#8DFAFC" StrokeThickness=".65">
+              <Path.Fill><LinearGradientBrush StartPoint="0,0" EndPoint=".25,1"><GradientStop Color="#90F8ED"/><GradientStop Color="#409CF8" Offset="1"/></LinearGradientBrush></Path.Fill>
+             </Path>
+            </Canvas>
+           </Grid>
+          <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold"/></DockPanel>
+         <TextBlock Grid.Column="1" Text="{Binding Kind}" Foreground="{StaticResource Soft}" Margin="0,0,10,0"/>
+         <TextBlock Grid.Column="2" Text="{Binding When}" Foreground="{StaticResource Soft}"/>
+         <TextBlock Grid.Column="3" Text="{Binding SizeText}" TextAlignment="Right" Foreground="{StaticResource Soft}"/>
+        </Grid>
+       </DataTemplate>
+      </ListBox.ItemTemplate>
+     </ListBox>
+     <Grid Grid.Row="1" x:Name="Empty" Margin="1,11,1,7" Visibility="Collapsed">
+      <Rectangle RadiusX="22" RadiusY="22" Stroke="#5DDAF3FF" StrokeThickness="1" StrokeDashArray="5,6" Fill="#0FE4F9FF"/>
+      <StackPanel VerticalAlignment="Center" Margin="12,0">
+       <Viewbox Height="145" x:Name="Art" Margin="0,0,0,10">
+        <Viewbox.RenderTransform><TranslateTransform x:Name="FolderLift"/></Viewbox.RenderTransform>
+        <Canvas Width="236" Height="155">
+         <Ellipse Width="230" Height="146" Canvas.Left="2" Canvas.Top="7">
+          <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#8166ECE1"/><GradientStop Color="#3569ADFF" Offset=".55"/><GradientStop Color="#006ABEFF" Offset="1"/></RadialGradientBrush></Ellipse.Fill>
+         </Ellipse>
+         <Ellipse Width="137" Height="19" Canvas.Left="49" Canvas.Top="132"><Ellipse.Fill><RadialGradientBrush><GradientStop Color="#90041A32"/><GradientStop Color="#00172B35" Offset="1"/></RadialGradientBrush></Ellipse.Fill></Ellipse>
+         <Path Data="M52,119 L48,43 Q47,31 60,31 L93,31 Q98,31 103,37 L111,45 L173,45 Q186,45 185,59 L179,119 Q179,132 164,132 L68,132 Q52,132 52,119Z" Stroke="#9FFFEF" StrokeThickness="1.3">
+          <Path.Fill><LinearGradientBrush StartPoint="0,0" EndPoint=".7,1"><GradientStop Color="#78F4E4"/><GradientStop Color="#2997E3" Offset=".5"/><GradientStop Color="#02529F" Offset="1"/></LinearGradientBrush></Path.Fill>
+         </Path>
+         <Border Canvas.Left="76" Canvas.Top="26" Width="73" Height="76" CornerRadius="7" Background="#A4CFFF" RenderTransformOrigin=".5,.5"><Border.RenderTransform><RotateTransform Angle="-13"/></Border.RenderTransform></Border>
+         <Border Canvas.Left="96" Canvas.Top="22" Width="69" Height="84" CornerRadius="8" Background="#ECF9FF" RenderTransformOrigin=".5,.5">
+          <Border.RenderTransform><RotateTransform Angle="12"/></Border.RenderTransform>
+          <StackPanel Margin="10,11"><Rectangle Height="5" Width="20" HorizontalAlignment="Left" RadiusX="2" RadiusY="2" Fill="#28B2C7"/><Rectangle Margin="0,7" Height="3" Fill="#B3D2E8"/><Rectangle Height="3" Fill="#B3D2E8"/></StackPanel>
+         </Border>
+         <Path Data="M55,62 L184,62 Q197,62 194,76 L185,121 Q183,134 170,134 L63,134 Q51,134 48,122 L40,76 Q38,62 55,62 Z" Stroke="#CDFEFF" StrokeThickness="1.45">
+          <Path.Fill><LinearGradientBrush StartPoint=".26,0" EndPoint=".57,1"><GradientStop Color="#E496FFF6"/><GradientStop Color="#E349D7F9" Offset=".27"/><GradientStop Color="#FD368CEF" Offset=".83"/><GradientStop Color="#FF57AFEE" Offset="1"/></LinearGradientBrush></Path.Fill>
+         </Path>
+         <Path Data="M45,76 Q45,65 56,65 L182,65 Q193,65 190,76" Stroke="#9DFFFFFF" StrokeThickness="2"/>
+         <Path Data="M117,115 L117,83 M103,97 L117,83 L131,97" Stroke="White" StrokeThickness="6.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+         <Path Data="M191,12 Q193,26 205,28 Q193,30 191,43 Q189,30 178,28 Q189,26 191,12Z M27,73 Q28,82 36,83 Q28,84 27,93 Q26,84 18,83 Q26,82 27,73Z" Fill="#B2FFF3"/>
+         <Ellipse Canvas.Left="207" Canvas.Top="51" Height="5" Width="5" Fill="White"/>
+        </Canvas>
+       </Viewbox>
+       <TextBlock x:Name="EmptyTitle" Text="Dein erstes Projekt" HorizontalAlignment="Center" FontSize="23" FontWeight="SemiBold"/>
+       <TextBlock x:Name="EmptyText" Margin="0,6,0,0" TextWrapping="Wrap" TextAlignment="Center" Foreground="{StaticResource Soft}" FontSize="14" HorizontalAlignment="Center"/>
+       <Button x:Name="Choose" Content="Ordner auswählen" Style="{StaticResource MainBtn}" Click="FolderClick" HorizontalAlignment="Center" Margin="0,18,0,0" Padding="20,0"/>
+      </StackPanel>
+     </Grid>
+    </Grid>
+    <Border x:Name="Actions" Grid.Row="1" Visibility="Collapsed" CornerRadius="23" BorderBrush="{StaticResource Edge}" BorderThickness="1" Background="#AE0C1C30" Padding="6,5" Margin="0,4,0,0">
+     <DockPanel>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" DockPanel.Dock="Right">
+       <Button Style="{StaticResource Plain}" x:Name="Enter" Content="Öffnen" Click="OpenSelected"/>
+       <Button Style="{StaticResource Plain}" x:Name="DownloadBtn" Click="DownloadClick" Content="Download"/>
+       <Button Style="{StaticResource Plain}" x:Name="CopySource" Click="CopySourceClick" Content="Als Projekt kopieren"/>
+       <Button Style="{StaticResource Plain}" x:Name="Cut" Click="CutClick" Content="Verschieben"/>
+       <Button Style="{StaticResource Plain}" x:Name="Rename" Click="RenameClick" Content="Umbenennen"/>
+       <Button Style="{StaticResource Plain}" x:Name="Delete" Click="TrashClick" Foreground="#FFACAF" Content="In Papierkorb"/>
+       <Button Style="{StaticResource MainBtn}" x:Name="Restore" Click="RestoreClick" Content="Wiederherstellen"/>
+      </StackPanel>
+      <TextBlock x:Name="SelectionName" Margin="9,0" FontWeight="SemiBold"/>
+     </DockPanel>
+    </Border>
+    <Border Grid.RowSpan="2" x:Name="DropZone" BorderBrush="#80E9D1" BorderThickness="2" Background="#DA112F41" CornerRadius="23" Visibility="Collapsed" IsHitTestVisible="False">
+     <StackPanel VerticalAlignment="Center"><TextBlock Text="&#xE898;" Style="{StaticResource Sym}" HorizontalAlignment="Center" Foreground="{StaticResource Mint}" FontSize="46"/>
+      <TextBlock Text="Hier hochladen" HorizontalAlignment="Center" Margin="0,18,0,0" FontSize="23" FontWeight="SemiBold"/></StackPanel>
+    </Border>
+   </Grid>
+   <Grid Grid.Row="3">
+    <ProgressBar Height="3" VerticalAlignment="Top" x:Name="Bar" Background="Transparent" Foreground="{StaticResource Mint}" BorderThickness="0" Visibility="Hidden"/>
+    <DockPanel>
+     <Button x:Name="CancelWork" Click="CancelClick" Content="Abbrechen" DockPanel.Dock="Right" Style="{StaticResource Plain}" Visibility="Collapsed"/>
+     <Button x:Name="ClearCut" Click="ClearClick" Content="Abbrechen" DockPanel.Dock="Right" Style="{StaticResource Plain}" Visibility="Collapsed"/>
+     <TextBlock x:Name="ItemCount" DockPanel.Dock="Right" Foreground="{StaticResource Soft}" Margin="15,0,1,0"/>
+     <TextBlock x:Name="Status" Foreground="{StaticResource Soft}" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+    </DockPanel>
+   </Grid>
+    </Grid>
+   </Grid>
+  </Grid>
+  <Canvas IsHitTestVisible="False">
+   <Ellipse Width="400" Height="300" x:Name="Glow" Opacity="0">
+    <Ellipse.RenderTransform><TranslateTransform x:Name="LightPos"/></Ellipse.RenderTransform>
+    <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#1CBEF9FF"/><GradientStop Color="#00B2E5FF" Offset="1"/></RadialGradientBrush></Ellipse.Fill>
+   </Ellipse>
+  </Canvas>
+ </Grid>
+</Window>

@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <ApplicationIcon>Luma.ico</ApplicationIcon>
+    <AssemblyName>Luma Server</AssemblyName>
+    <RootNamespace>LumaServer</RootNamespace>
+    <Version>1.1.0</Version>
+    <Product>Luma Server</Product>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/sabiman204w-byte/hio</RepositoryUrl>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>false</SelfContained>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <DebugType>none</DebugType>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="Checks/**/*.cs"/>
+    <Resource Include="Luma.ico"/>
+    <Resource Include="..\assets\Brandung.png" Link="Brandung.png"/>
+  </ItemGroup>
+</Project>

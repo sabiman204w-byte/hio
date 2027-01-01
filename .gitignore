@@ -1,0 +1,36 @@
+# Local builds and generated previews
+/target/
+/preview/
+**/bin/
+**/obj/
+__pycache__/
+*.py[cod]
+*.exe
+*.dll
+*.pdb
+*.zip
+*.log
+
+# Local desktop, host and account data
+desktop.ini.txt
+server-ip.txt
+claude-usage.json
+.claude/
+.ssh/
+.env
+.env.*
+!.env.example
+*.key
+*.pfx
+*.pem
+id_ed25519*
+id_rsa*
+credentials.json
+secrets.json
+
+# Editor state
+.vs/
+.idea/
+*.user
+*.suo
+Thumbs.db
